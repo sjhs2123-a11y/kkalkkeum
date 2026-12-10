@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>깔끔하심 | 입주·이사청소 · 에어컨 완전분해청소</title>
+  <title>깔끔하심 | 춘천 입주·이사청소 · 에어컨 완전분해청소</title>
   <style>
     :root {
       --bg-page: #f4f8fb;
@@ -53,7 +53,7 @@
       font-family: inherit;
     }
 
-    /* 상단 헤더 */
+    /* 상단 고정 헤더 */
     .topbar {
       position: sticky;
       top: 0;
@@ -115,12 +115,12 @@
       color: #ffffff;
     }
 
-    /* 상단 좌우 2분할 히어로 */
+    /* 상단 좌우 2분할 히어로 (PC·모바일 모두 2분할 유지) */
     .hero-split {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       width: 100%;
-      min-height: 420px;
+      min-height: 410px;
     }
 
     .hero-pane {
@@ -315,6 +315,7 @@
       padding: 28px;
       box-shadow: var(--shadow);
       margin-bottom: 36px;
+      scroll-margin-top: 72px;
     }
 
     .service-tabs {
@@ -363,10 +364,39 @@
       grid-column: 1 / -1;
     }
 
+    .field.hidden {
+      display: none;
+    }
+
     .field label {
       font-size: 0.88rem;
       font-weight: 700;
       color: var(--text-main);
+    }
+
+    .expansion-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .chip-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text-sub);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn.selected {
+      background: #e0f2fe;
+      border-color: var(--accent);
+      color: var(--blue-dark);
     }
 
     .field input,
@@ -526,7 +556,7 @@
 
     .modal-preview {
       width: 100%;
-      min-height: 150px;
+      min-height: 160px;
       padding: 12px 14px;
       border-radius: 10px;
       border: 1px solid #cbd5e1;
@@ -661,8 +691,8 @@
   </style>
 </head>
 <body>
-  <!-- 최상단 헤더 -->
-  <header class="topbar">
+  <!-- 최상단 고정 헤더 -->
+  <header id="site-header" class="topbar">
     <div class="topbar-inner">
       <a href="#top" class="brand">깔끔하심</a>
       <div class="header-channels">
@@ -690,18 +720,22 @@
       <span class="hero-tag">주거 공간 클리닝</span>
       <h1 class="hero-title">입주청소 견적하기</h1>
       <p class="hero-desc">새집·이사 전 공간의 미세먼지와 공사 잔여물을 구석구석 꼼꼼하게 정돈합니다.</p>
-      <button type="button" class="hero-btn" onclick="selectServiceAndFocus('moving')">
-        입주청소 견적하기
-      </button>
+      <a
+        href="#quote-section"
+        class="hero-btn"
+        onclick="goToQuote(event, 'moving')"
+      >입주청소 견적하기</a>
     </div>
 
     <div class="hero-pane aircon">
       <span class="hero-tag">냉방기기 세척</span>
       <h2 class="hero-title">에어컨청소 견적하기</h2>
       <p class="hero-desc">내부 부품 완전분해부터 세척·건조·조립 및 정상작동 테스트까지 깔끔하게 진행합니다.</p>
-      <button type="button" class="hero-btn" onclick="selectServiceAndFocus('aircon')">
-        에어컨청소 견적하기
-      </button>
+      <a
+        href="#quote-section"
+        class="hero-btn"
+        onclick="goToQuote(event, 'aircon')"
+      >에어컨청소 견적하기</a>
     </div>
   </section>
 
@@ -710,7 +744,7 @@
     <section aria-label="제공 서비스 안내">
       <div class="section-head">
         <h2 class="section-title">제공 서비스 안내</h2>
-        <p class="section-sub">깔끔하심은 입주·이사 청소와 에어컨 완전분해 청소에 집중해 작업 범위와 절차를 체계적으로 진행합니다.</p>
+        <p class="section-sub">깔끔하심은 춘천 입주·이사 청소와 에어컨 완전분해 청소에 집중해 작업 범위와 절차를 체계적으로 진행합니다.</p>
       </div>
 
       <div class="service-grid">
@@ -745,7 +779,7 @@
           </ul>
 
           <div class="note-box">
-            <strong>안내 사항:</strong> 베란다·드레스룸·붙박이장 내부 포함 여부나 오염 정도, 평수·구조에 따라 작업 시간과 견적이 달라질 수 있으며, 입주 전날 또는 며칠 전 일정으로 예약하시는 것을 권장합니다.
+            <strong>안내 사항:</strong> 베란다 확장 여부·드레스룸·붙박이장 내부 포함 여부나 오염 정도, 평수·구조에 따라 작업 시간과 견적이 달라질 수 있으며, 입주 전날 또는 며칠 전 일정으로 예약하시는 것을 권장합니다.
           </div>
         </article>
 
@@ -825,6 +859,21 @@
               id="spec-input"
               type="text"
               placeholder="예: 아파트 공급 34평"
+            />
+          </div>
+
+          <div id="expansion-field" class="field full">
+            <label for="expansion-input">베란다 확장 여부 (확장 / 비확장)</label>
+            <div class="expansion-options">
+              <button type="button" class="chip-btn" onclick="pickExpansion(this, '확장형')">확장형</button>
+              <button type="button" class="chip-btn" onclick="pickExpansion(this, '비확장형')">비확장형</button>
+              <button type="button" class="chip-btn" onclick="pickExpansion(this, '부분확장 (거실/방 일부)')">부분확장</button>
+            </div>
+            <input
+              id="expansion-input"
+              type="text"
+              placeholder="예: 확장형 / 비확장형 / 거실만 확장 등 입력"
+              oninput="clearChipSelection()"
             />
           </div>
 
@@ -910,7 +959,7 @@
     <div class="footer-inner">
       <div>
         <strong>깔끔하심</strong> · 대표 문의: <a href="tel:01056113946">010-5611-3946</a>
-        <p>입주·이사 청소 · 에어컨 완전분해 청소</p>
+        <p>춘천 입주·이사 청소 · 에어컨 완전분해 청소</p>
       </div>
       <div class="footer-links">
         <a href="tel:01056113946">전화 010-5611-3946</a>
@@ -950,6 +999,8 @@
     const locationInput = document.getElementById('location-input');
     const specLabel = document.getElementById('spec-label');
     const specInput = document.getElementById('spec-input');
+    const expansionField = document.getElementById('expansion-field');
+    const expansionInput = document.getElementById('expansion-input');
     const dateInput = document.getElementById('date-input');
     const contactInput = document.getElementById('contact-input');
     const noteInput = document.getElementById('note-input');
@@ -960,6 +1011,18 @@
     const modalMessageEl = document.getElementById('modal-message');
     const modalEl = document.getElementById('estimate-modal');
 
+    function clearChipSelection() {
+      document.querySelectorAll('.chip-btn').forEach((btn) => {
+        btn.classList.remove('selected');
+      });
+    }
+
+    function pickExpansion(buttonEl, labelText) {
+      clearChipSelection();
+      buttonEl.classList.add('selected');
+      expansionInput.value = labelText;
+    }
+
     function setService(service, shouldFocusSpec) {
       currentService = service === 'aircon' ? 'aircon' : 'moving';
 
@@ -968,24 +1031,47 @@
         tabMoving.classList.remove('active');
         specLabel.textContent = '에어컨 종류 / 대수';
         specInput.placeholder = '예: 벽걸이 2대, 시스템(천장형) 1대';
+        expansionField.classList.add('hidden');
       } else {
         tabMoving.classList.add('active');
         tabAircon.classList.remove('active');
         specLabel.textContent = '주거형태 / 평수';
         specInput.placeholder = '예: 아파트 공급 34평';
+        expansionField.classList.remove('hidden');
       }
 
       if (shouldFocusSpec) {
         setTimeout(() => {
-          specInput.focus({ preventScroll: true });
-        }, 250);
+          try {
+            specInput.focus({ preventScroll: true });
+          } catch (_) {
+            specInput.focus();
+          }
+        }, 320);
       }
     }
 
-    function selectServiceAndFocus(service) {
+    function goToQuote(event, service) {
+      if (event) {
+        event.preventDefault();
+      }
       setService(service, true);
+
       const quoteEl = document.getElementById('quote-section');
-      quoteEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const headerEl = document.getElementById('site-header');
+      if (!quoteEl) return;
+
+      const headerHeight = headerEl ? headerEl.offsetHeight : 0;
+      const targetTop = quoteEl.getBoundingClientRect().top + window.pageYOffset - headerHeight - 12;
+
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: 'smooth'
+      });
+
+      if (history.replaceState) {
+        history.replaceState(null, '', '#quote-section');
+      }
     }
 
     function buildEstimateText() {
@@ -993,19 +1079,30 @@
       const specTitle = currentService === 'aircon' ? '종류/대수' : '주거형태/평수';
       const locationVal = locationInput.value.trim() || '미입력';
       const specVal = specInput.value.trim() || '미입력';
+      const expansionVal = expansionInput.value.trim() || '미입력';
       const dateVal = dateInput.value.trim() || '미입력';
       const contactVal = contactInput.value.trim() || '미입력';
       const noteVal = noteInput.value.trim() || '없음';
 
-      return [
+      const lines = [
         '[깔끔하심 견적 문의]',
         `서비스: ${serviceName}`,
         `지역/단지: ${locationVal}`,
-        `${specTitle}: ${specVal}`,
+        `${specTitle}: ${specVal}`
+      ];
+
+      if (currentService === 'moving') {
+        lines.push(`확장여부: ${expansionVal}`);
+      }
+
+      lines.push(
         `희망일정: ${dateVal}`,
         `연락처: ${contactVal}`,
         `요청사항: ${noteVal}`
-      ].join('\n');
+      );
+
+      return lines.join('
+');
     }
 
     async function copyTextToClipboard(text) {
