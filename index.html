@@ -115,7 +115,7 @@
       color: #ffffff;
     }
 
-    /* 상단 좌우 2분할 히어로 (모바일·PC 모두 2분할 유지) */
+    /* 상단 좌우 2분할 히어로 */
     .hero-split {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1005,8 +1005,7 @@
         `희망일정: ${dateVal}`,
         `연락처: ${contactVal}`,
         `요청사항: ${noteVal}`
-      ].join('
-');
+      ].join('\n');
     }
 
     async function copyTextToClipboard(text) {
