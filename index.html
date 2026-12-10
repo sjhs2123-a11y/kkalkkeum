@@ -397,6 +397,7 @@
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: all 0.15s ease;
     }
 
@@ -430,29 +431,30 @@
       resize: vertical;
     }
 
-    /* 액션 버튼 영역: PC·모바일 모두 동일한 높이·정렬 규칙 */
+    /* 견적서 복사 및 채널 버튼 영역: 세로 일렬 내림 배치 */
     .submit-row {
       margin-top: 22px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      display: flex;
+      flex-direction: column;
       gap: 10px;
     }
 
     .action-btn {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
-      min-height: 48px;
-      padding: 12px 14px;
+      min-height: 50px;
+      padding: 13px 16px;
       border-radius: 12px;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       font-weight: 800;
       line-height: 1.25;
       text-align: center;
       border: none;
       cursor: pointer;
       touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
@@ -462,10 +464,8 @@
     }
 
     .action-btn.primary {
-      grid-column: 1 / -1;
       background: var(--blue-dark);
       color: #ffffff;
-      font-size: 0.98rem;
     }
 
     .action-btn.copy {
@@ -485,7 +485,6 @@
     }
 
     .action-btn.phone {
-      grid-column: 1 / -1;
       background: #0f172a;
       color: #ffffff;
     }
@@ -573,15 +572,15 @@
     }
 
     .modal-actions {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
 
     .modal-actions .action-btn {
-      min-height: 44px;
-      padding: 10px 8px;
-      font-size: 0.85rem;
+      min-height: 46px;
+      padding: 11px 12px;
+      font-size: 0.92rem;
     }
 
     /* 푸터 */
@@ -658,17 +657,6 @@
       color: #ffffff;
     }
 
-    @media (min-width: 769px) {
-      .submit-row {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-      }
-
-      .action-btn.primary,
-      .action-btn.phone {
-        grid-column: auto;
-      }
-    }
-
     @media (max-width: 768px) {
       .hero-split {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -716,11 +704,6 @@
         font-size: 0.88rem;
         padding: 12px 8px;
         word-break: keep-all;
-      }
-
-      .action-btn {
-        font-size: 0.88rem;
-        padding: 12px 10px;
       }
     }
   </style>
@@ -869,6 +852,7 @@
           role="tab"
           aria-selected="true"
           class="tab-btn active"
+          onclick="setService('moving', false)"
         >입주·이사 청소</button>
         <button
           type="button"
@@ -876,10 +860,11 @@
           role="tab"
           aria-selected="false"
           class="tab-btn aircon-tab"
+          onclick="setService('aircon', false)"
         >에어컨 완전분해 청소</button>
       </div>
 
-      <form id="quote-form">
+      <form id="quote-form" onsubmit="handleQuoteSubmit(event)">
         <div class="form-grid">
           <div class="field">
             <label for="location-input">지역 / 단지명</label>
@@ -902,14 +887,15 @@
           <div id="expansion-field" class="field full">
             <label for="expansion-input">베란다 확장 여부 (확장 / 비확장)</label>
             <div class="expansion-options">
-              <button type="button" class="chip-btn" data-expansion="확장형">확장형</button>
-              <button type="button" class="chip-btn" data-expansion="비확장형">비확장형</button>
-              <button type="button" class="chip-btn" data-expansion="부분확장 (거실/방 일부)">부분확장</button>
+              <button type="button" class="chip-btn" onclick="pickExpansion(this, '확장형')">확장형</button>
+              <button type="button" class="chip-btn" onclick="pickExpansion(this, '비확장형')">비확장형</button>
+              <button type="button" class="chip-btn" onclick="pickExpansion(this, '부분확장 (거실/방 일부)')">부분확장</button>
             </div>
             <input
               id="expansion-input"
               type="text"
               placeholder="예: 확장형 / 비확장형 / 거실만 확장 등 입력"
+              oninput="clearChipSelection()"
             />
           </div>
 
@@ -942,9 +928,9 @@
 
         <div class="submit-row">
           <button type="submit" class="action-btn primary">견적 내용 복사 및 확인</button>
-          <button type="button" id="copy-only-btn" class="action-btn copy">견적 내용 복사</button>
-          <button type="button" id="kakao-open-btn" class="action-btn kakao">카톡채널 이동</button>
-          <button type="button" id="daangn-open-btn" class="action-btn daangn">당근채널 이동</button>
+          <button type="button" class="action-btn copy" onclick="copyEstimate(true)">견적 내용 복사</button>
+          <button type="button" class="action-btn kakao" onclick="openChannelWithCopy('kakao')">카톡채널 이동</button>
+          <button type="button" class="action-btn daangn" onclick="openChannelWithCopy('daangn')">당근채널 이동</button>
           <a href="tel:01056113946" class="action-btn phone">전화 문의 010-5611-3946</a>
         </div>
       </form>
@@ -960,28 +946,28 @@
     <div class="modal-box">
       <div class="modal-top">
         <h3 id="modal-title" class="modal-title">견적 내용 복사 완료</h3>
-        <button type="button" id="modal-close-btn" class="modal-close">닫기</button>
+        <button type="button" class="modal-close" onclick="closeModal()">닫기</button>
       </div>
       <p id="modal-message" class="modal-desc">
         입력하신 견적 내용이 클립보드에 복사되었습니다. 원하는 채널을 눌러 채팅창에 붙여넣기 후 전송해 주세요.
       </p>
       <div id="modal-preview" class="modal-preview"></div>
       <div class="modal-actions">
-        <button type="button" id="modal-recopy-btn" class="action-btn copy">다시 복사</button>
+        <button type="button" class="action-btn copy" onclick="copyEstimate(true)">다시 복사</button>
         <a
           href="http://pf.kakao.com/_xeQvxhX"
           target="_blank"
           rel="noopener noreferrer"
           class="action-btn kakao"
           data-channel-link="kakao"
-        >카톡채널</a>
+        >카톡채널 이동</a>
         <a
           href="https://www.daangn.com/kr/local-profile/tp92rmn1bpuv/?referrer=share"
           target="_blank"
           rel="noopener noreferrer"
           class="action-btn daangn"
           data-channel-link="daangn"
-        >당근채널</a>
+        >당근채널 이동</a>
       </div>
     </div>
   </div>
@@ -1021,37 +1007,40 @@
   </nav>
 
   <script>
-    const CHANNELS = {
+    var CHANNELS = {
       kakao: 'http://pf.kakao.com/_xeQvxhX',
       daangn: 'https://www.daangn.com/kr/local-profile/tp92rmn1bpuv/?referrer=share'
     };
 
-    let currentService = 'moving';
+    var currentService = 'moving';
 
-    const locationInput = document.getElementById('location-input');
-    const specLabel = document.getElementById('spec-label');
-    const specInput = document.getElementById('spec-input');
-    const expansionField = document.getElementById('expansion-field');
-    const expansionInput = document.getElementById('expansion-input');
-    const dateInput = document.getElementById('date-input');
-    const contactInput = document.getElementById('contact-input');
-    const noteInput = document.getElementById('note-input');
-    const tabMoving = document.getElementById('tab-moving');
-    const tabAircon = document.getElementById('tab-aircon');
-    const modalPreviewEl = document.getElementById('modal-preview');
-    const statusBannerEl = document.getElementById('status-banner');
-    const modalMessageEl = document.getElementById('modal-message');
-    const modalEl = document.getElementById('estimate-modal');
+    var locationInput = document.getElementById('location-input');
+    var specLabel = document.getElementById('spec-label');
+    var specInput = document.getElementById('spec-input');
+    var expansionField = document.getElementById('expansion-field');
+    var expansionInput = document.getElementById('expansion-input');
+    var dateInput = document.getElementById('date-input');
+    var contactInput = document.getElementById('contact-input');
+    var noteInput = document.getElementById('note-input');
+    var tabMoving = document.getElementById('tab-moving');
+    var tabAircon = document.getElementById('tab-aircon');
+    var modalPreviewEl = document.getElementById('modal-preview');
+    var statusBannerEl = document.getElementById('status-banner');
+    var modalMessageEl = document.getElementById('modal-message');
+    var modalEl = document.getElementById('estimate-modal');
 
     function clearChipSelection() {
-      document.querySelectorAll('.chip-btn').forEach((btn) => {
-        btn.classList.remove('selected');
-      });
+      var chips = document.querySelectorAll('.chip-btn');
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].classList.remove('selected');
+      }
     }
 
     function pickExpansion(buttonEl, labelText) {
       clearChipSelection();
-      buttonEl.classList.add('selected');
+      if (buttonEl) {
+        buttonEl.classList.add('selected');
+      }
       expansionInput.value = labelText;
     }
 
@@ -1077,10 +1066,10 @@
       }
 
       if (shouldFocusSpec) {
-        setTimeout(() => {
+        setTimeout(function () {
           try {
             specInput.focus({ preventScroll: true });
-          } catch (_) {
+          } catch (e) {
             specInput.focus();
           }
         }, 320);
@@ -1093,12 +1082,12 @@
       }
       setService(service, true);
 
-      const quoteEl = document.getElementById('quote-section');
-      const headerEl = document.getElementById('site-header');
+      var quoteEl = document.getElementById('quote-section');
+      var headerEl = document.getElementById('site-header');
       if (!quoteEl) return;
 
-      const headerHeight = headerEl ? headerEl.offsetHeight : 0;
-      const targetTop = quoteEl.getBoundingClientRect().top + window.pageYOffset - headerHeight - 12;
+      var headerHeight = headerEl ? headerEl.offsetHeight : 0;
+      var targetTop = quoteEl.getBoundingClientRect().top + window.pageYOffset - headerHeight - 12;
 
       window.scrollTo({
         top: Math.max(0, targetTop),
@@ -1111,79 +1100,79 @@
     }
 
     function buildEstimateText() {
-      const serviceName = currentService === 'aircon' ? '에어컨 완전분해 청소' : '입주·이사 청소';
-      const specTitle = currentService === 'aircon' ? '종류/대수' : '주거형태/평수';
-      const locationVal = locationInput.value.trim() || '미입력';
-      const specVal = specInput.value.trim() || '미입력';
-      const expansionVal = expansionInput.value.trim() || '미입력';
-      const dateVal = dateInput.value.trim() || '미입력';
-      const contactVal = contactInput.value.trim() || '미입력';
-      const noteVal = noteInput.value.trim() || '없음';
+      var serviceName = currentService === 'aircon' ? '에어컨 완전분해 청소' : '입주·이사 청소';
+      var specTitle = currentService === 'aircon' ? '종류/대수' : '주거형태/평수';
+      var locationVal = locationInput.value.trim() || '미입력';
+      var specVal = specInput.value.trim() || '미입력';
+      var expansionVal = expansionInput.value.trim() || '미입력';
+      var dateVal = dateInput.value.trim() || '미입력';
+      var contactVal = contactInput.value.trim() || '미입력';
+      var noteVal = noteInput.value.trim() || '없음';
 
-      const lines = [
+      var lines = [
         '[깔끔하심 견적 문의]',
-        `서비스: ${serviceName}`,
-        `지역/단지: ${locationVal}`,
-        `${specTitle}: ${specVal}`
+        '서비스: ' + serviceName,
+        '지역/단지: ' + locationVal,
+        specTitle + ': ' + specVal
       ];
 
       if (currentService === 'moving') {
-        lines.push(`확장여부: ${expansionVal}`);
+        lines.push('확장여부: ' + expansionVal);
       }
 
       lines.push(
-        `희망일정: ${dateVal}`,
-        `연락처: ${contactVal}`,
-        `요청사항: ${noteVal}`
+        '희망일정: ' + dateVal,
+        '연락처: ' + contactVal,
+        '요청사항: ' + noteVal
       );
 
       return lines.join('\n');
     }
 
-    async function copyTextToClipboard(text) {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch (_) {
-          // 폴백 진행
-        }
-      }
-
+    function fallbackCopy(text) {
       try {
-        const helper = document.createElement('textarea');
+        var helper = document.createElement('textarea');
         helper.value = text;
         helper.setAttribute('readonly', '');
         helper.style.position = 'fixed';
         helper.style.left = '-9999px';
         document.body.appendChild(helper);
         helper.select();
-        const ok = document.execCommand('copy');
+        var ok = document.execCommand('copy');
         document.body.removeChild(helper);
         return ok;
-      } catch (_) {
+      } catch (e) {
         return false;
       }
     }
 
-    async function copyEstimate(showModalFeedback) {
-      const text = buildEstimateText();
-      modalPreviewEl.textContent = text;
-      const copied = await copyTextToClipboard(text);
-
-      if (copied) {
-        statusBannerEl.textContent = '견적 내용이 클립보드에 복사되었습니다. 카카오톡 채널 또는 당근 채팅창에 붙여넣어 전송해 주세요.';
-        if (showModalFeedback) {
-          modalMessageEl.textContent = '견적 내용이 클립보드에 복사되었습니다. 아래 채널 버튼을 눌러 채팅창에 붙여넣기 해주세요.';
-        }
-      } else {
-        statusBannerEl.textContent = '자동 복사가 제한된 환경입니다. 아래 창에서 내용을 복사한 뒤 채팅창에 붙여넣어 주세요.';
-        if (showModalFeedback) {
-          modalMessageEl.textContent = '자동 복사가 제한되었습니다. 아래 견적 내용을 길게 누르거나 드래그해 복사한 뒤 채팅창에 붙여넣어 주세요.';
-        }
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(text).then(
+          function () { return true; },
+          function () { return fallbackCopy(text); }
+        );
       }
+      return Promise.resolve(fallbackCopy(text));
+    }
 
-      return copied;
+    function copyEstimate(showModalFeedback) {
+      var text = buildEstimateText();
+      modalPreviewEl.textContent = text;
+      return copyTextToClipboard(text).then(function (copied) {
+        if (copied) {
+          statusBannerEl.textContent = '견적 내용이 클립보드에 복사되었습니다. 카카오톡 채널 또는 당근 채팅창에 붙여넣어 전송해 주세요.';
+          if (showModalFeedback) {
+            modalMessageEl.textContent = '견적 내용이 클립보드에 복사되었습니다. 아래 채널 버튼을 눌러 채팅창에 붙여넣기 해주세요.';
+          }
+        } else {
+          statusBannerEl.textContent = '자동 복사가 제한된 환경입니다. 아래 창에서 내용을 복사한 뒤 채팅창에 붙여넣어 주세요.';
+          if (showModalFeedback) {
+            modalMessageEl.textContent = '자동 복사가 제한되었습니다. 아래 견적 내용을 길게 누르거나 드래그해 복사한 뒤 채팅창에 붙여넣어 주세요.';
+          }
+        }
+        return copied;
+      });
     }
 
     function openModal() {
@@ -1195,51 +1184,37 @@
       modalEl.classList.remove('open');
     }
 
-    async function openChannelWithCopy(channelKey) {
-      const targetUrl = CHANNELS[channelKey];
-      if (!targetUrl) return;
-      await copyEstimate(true);
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    function handleQuoteSubmit(event) {
+      if (event) {
+        event.preventDefault();
+      }
+      copyEstimate(true).then(function () {
+        openModal();
+      });
     }
 
-    // 서비스 탭 터치·클릭 이벤트 바인딩
-    tabMoving.addEventListener('click', () => setService('moving', false));
-    tabAircon.addEventListener('click', () => setService('aircon', false));
-
-    // 베란다 확장 칩 버튼 바인딩
-    document.querySelectorAll('.chip-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        pickExpansion(btn, btn.getAttribute('data-expansion') || '');
+    function openChannelWithCopy(channelKey) {
+      var targetUrl = CHANNELS[channelKey];
+      if (!targetUrl) return;
+      copyEstimate(true).then(function () {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
       });
-    });
-    expansionInput.addEventListener('input', clearChipSelection);
+    }
 
-    // 폼 제출 및 버튼 이벤트 바인딩
-    document.getElementById('quote-form').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      await copyEstimate(true);
-      openModal();
-    });
-
-    document.getElementById('copy-only-btn').addEventListener('click', () => copyEstimate(true));
-    document.getElementById('kakao-open-btn').addEventListener('click', () => openChannelWithCopy('kakao'));
-    document.getElementById('daangn-open-btn').addEventListener('click', () => openChannelWithCopy('daangn'));
-    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
-    document.getElementById('modal-recopy-btn').addEventListener('click', () => copyEstimate(true));
-
-    document.querySelectorAll('[data-channel-link]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const text = buildEstimateText();
+    var channelLinks = document.querySelectorAll('[data-channel-link]');
+    for (var j = 0; j < channelLinks.length; j++) {
+      channelLinks[j].addEventListener('click', function () {
+        var text = buildEstimateText();
         modalPreviewEl.textContent = text;
-        copyTextToClipboard(text).then((ok) => {
+        copyTextToClipboard(text).then(function (ok) {
           if (ok) {
             statusBannerEl.textContent = '견적 내용이 클립보드에 복사되었습니다. 열린 채팅창에 붙여넣어 전송해 주세요.';
           }
         });
       });
-    });
+    }
 
-    modalEl.addEventListener('click', (e) => {
+    modalEl.addEventListener('click', function (e) {
       if (e.target === modalEl) {
         closeModal();
       }
