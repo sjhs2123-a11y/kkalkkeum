@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sjhs2123-a11y.github.io/kkalkkeum/sitemap.xml
